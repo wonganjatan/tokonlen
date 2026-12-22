@@ -1,11 +1,10 @@
 import { useForm } from "react-hook-form"
 import { useAuthContext } from "../../context/AuthContext"
 import type { SignInForm } from "../../types/Auth"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 
 export default function SignIn() {
     const { signIn } = useAuthContext()
-    const navigate = useNavigate()
 
     const {
         register,
@@ -18,55 +17,64 @@ export default function SignIn() {
         try {
             await signIn(data.email, data.password)
         } catch (error) {
+            console.error(error)
             setError("root", { message: "Sign in failed. Please try again" })
         }
     }
+
+    const label = "block text-sm font-semibold text-slate-700"
+    const input =
+        "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#503cfa] focus:outline-none focus:ring-2 focus:ring-[#503cfa]/30"
+    const fieldError = "mt-1 text-xs text-red-600"
     
     return (
-        <main className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-            <h1 className="text-2xl font-bold text-center text-gray-800 mb-6">Sign In</h1>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <div className="flex flex-col">
-                    <label htmlFor="email">Email:</label>
-                    <input 
+        <main className="mx-auto my-10 w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-[6px_6px_0_#eeecff]">
+            <h1 className="mb-6 text-3xl font-extrabold tracking-tight text-[#2b1fa8]">Sign In</h1>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+                <div>
+                    <label htmlFor="email" className={label}>Email</label>
+                    <input
                         id="email"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                        type="email" 
-                        placeholder="Email" 
+                        type="email"
+                        className={input}
+                        placeholder="your@email.com"
                         {...register("email", {
                             required: "Email is required",
-                            pattern: {
-                                value: /^\S+@\S+\.\S+$/,
-                                message: "Enter a valid email address"
-                            }
+                            pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email address" }
                         })}
                     />
-                    {errors.email && <p className="text-red-500">{errors.email.message}</p>}
+                    {errors.email && <p className={fieldError}>{errors.email.message}</p>}
                 </div>
-                <div  className="flex flex-col">
-                    <label htmlFor="password">Password:</label>
-                    <input 
-                        id="password"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                        type="password" 
-                        placeholder="Password" 
-                        {...register("password", {
-                            required: "Password is required"
-                        })}
-                    />
-                    {errors.password && <p className="text-red-500">{errors.password.message}</p>}
-                </div>
-                {errors.root && <p className="text-red-500">{errors.root.message}</p>}
 
-                <div className="flex items-center justify-center pt-4">
-                    <button type="submit" className="flex-1 text-white border border-blue-500 rounded-xl px-2 py-1 bg-blue-500 hover:bg-blue-600 transition-colors cursor-pointer duration-300">
-                        {isSubmitting ? "Signing In..." : "Sign In"}
-                    </button>
+                <div>
+                    <label htmlFor="password" className={label}>Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        className={input}
+                        placeholder="••••••••"
+                        {...register("password", { required: "Password is required" })}
+                    />
+                    {errors.password && <p className={fieldError}>{errors.password.message}</p>}
                 </div>
+
+                {errors.root && <p className="text-center text-sm text-red-600">{errors.root.message}</p>}
+
+                <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full cursor-pointer rounded-md bg-[#503cfa] px-6 py-3 font-semibold text-white shadow-[4px_4px_0_#2b1fa8] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#2b1fa8] focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[#503cfa] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                >
+                    {isSubmitting ? "Signing in..." : "Sign In"}
+                </button>
             </form>
-            <div className="pt-2 flex flex-col items-center justify-between space-y-8">
-                <Link to="/register" className="w-full flex justify-center border border-blue-500 rounded-xl hover:bg-gray-200 px-2 py-1 transition-colors duration-300">Sign Up</Link>
-            </div>
+
+            <p className="mt-6 text-center text-sm text-slate-600">
+                New here?{" "}
+                <Link to="/register" className="font-semibold text-[#503cfa] underline-offset-4 hover:underline">
+                    Create an account
+                </Link>
+            </p>
         </main>
     )
 }
